@@ -383,7 +383,7 @@ def rotate(doc_ids: list[int], degrees: int) -> Literal["OK"]:
                 for page in pdf.pages:
                     page.rotate(degrees, relative=True)
                 pdf.save()
-                doc.checksum = hashlib.md5(doc.source_path.read_bytes()).hexdigest()
+                doc.checksum = hashlib.sha256(doc.source_path.read_bytes()).hexdigest()
                 doc.save()
                 rotate_tasks.append(
                     update_document_content_maybe_archive_file.s(
@@ -600,7 +600,7 @@ def delete_pages(doc_ids: list[int], pages: list[int]) -> Literal["OK"]:
                 offset += 1  # remove() changes the index of the pages
             pdf.remove_unreferenced_resources()
             pdf.save()
-            doc.checksum = hashlib.md5(doc.source_path.read_bytes()).hexdigest()
+            doc.checksum = hashlib.sha256(doc.source_path.read_bytes()).hexdigest()
             if doc.page_count is not None:
                 doc.page_count = doc.page_count - len(pages)
             doc.save()
@@ -664,7 +664,7 @@ def edit_pdf(
             pdf.save(temp_path)
             # replace the original document with the edited one
             temp_path.replace(doc.source_path)
-            doc.checksum = hashlib.md5(doc.source_path.read_bytes()).hexdigest()
+            doc.checksum = hashlib.sha256(doc.source_path.read_bytes()).hexdigest()
             doc.page_count = len(pdf.pages)
             doc.save()
             update_document_content_maybe_archive_file.delay(document_id=doc.id)
@@ -750,7 +750,7 @@ def remove_password(
                 if update_document:
                     # replace the original document with the unprotected one
                     temp_path.replace(doc.source_path)
-                    doc.checksum = hashlib.md5(doc.source_path.read_bytes()).hexdigest()
+                    doc.checksum = hashlib.sha256(doc.source_path.read_bytes()).hexdigest()
                     doc.page_count = len(pdf.pages)
                     doc.save()
                     update_document_content_maybe_archive_file.delay(document_id=doc.id)
