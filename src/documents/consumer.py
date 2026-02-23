@@ -527,7 +527,7 @@ class ConsumerPlugin(
                         )
 
                         with Path(archive_path).open("rb") as f:
-                            document.archive_checksum = hashlib.md5(
+                            document.archive_checksum = hashlib.sha256(
                                 f.read(),
                             ).hexdigest()
 
@@ -664,7 +664,7 @@ class ConsumerPlugin(
             title=title[:127],
             content=text,
             mime_type=mime_type,
-            checksum=hashlib.md5(file_for_checksum.read_bytes()).hexdigest(),
+            checksum=hashlib.sha256(file_for_checksum.read_bytes()).hexdigest(),
             created=create_date,
             modified=create_date,
             page_count=page_count,
@@ -781,7 +781,7 @@ class ConsumerPreflightPlugin(
         Using the MD5 of the file, check this exact file doesn't already exist
         """
         with Path(self.input_doc.original_file).open("rb") as f:
-            checksum = hashlib.md5(f.read()).hexdigest()
+            checksum = hashlib.sha256(f.read()).hexdigest()
         existing_doc = Document.global_objects.filter(
             Q(checksum=checksum) | Q(archive_checksum=checksum),
         )

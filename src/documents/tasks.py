@@ -297,7 +297,7 @@ def update_document_content_maybe_archive_file(document_id) -> None:
             oldDocument = Document.objects.get(pk=document.pk)
             if parser.get_archive_path():
                 with Path(parser.get_archive_path()).open("rb") as f:
-                    checksum = hashlib.md5(f.read()).hexdigest()
+                    checksum = hashlib.sha256(f.read()).hexdigest()
                 # I'm going to save first so that in case the file move
                 # fails, the database is rolled back.
                 # We also don't use save() since that triggers the filehandling

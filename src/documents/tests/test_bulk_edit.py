@@ -1283,7 +1283,7 @@ class TestPDFActions(DirectoriesMixin, TestCase):
         fake_pdf.remove_unreferenced_resources.assert_called_once()
         doc.refresh_from_db()
         self.assertNotEqual(doc.checksum, original_checksum)
-        expected_checksum = hashlib.md5(doc.source_path.read_bytes()).hexdigest()
+        expected_checksum = hashlib.sha256(doc.source_path.read_bytes()).hexdigest()
         self.assertEqual(doc.checksum, expected_checksum)
         self.assertEqual(doc.page_count, len(fake_pdf.pages))
         mock_update_document.assert_called_once_with(document_id=doc.id)
